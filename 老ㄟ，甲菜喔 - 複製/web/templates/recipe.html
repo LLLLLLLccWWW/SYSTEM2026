@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.4.1/jquery.min.js"></script>  
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>食譜頁面</title>
+</head>
+<body style="background-color: rgba(236,230,216,1);">
+    <div class="wordcolor">
+        <h1><img src="/static/菜.png" style="vertical-align:middle;">老ㄟ¸甲菜喔</h1>
+        <a href="{{ link1 }}" class="link">蔬菜價格</a>
+        <a href="{{ link2 }}">蔬菜資料</a>
+        <a href="{{ link3 }}">收藏資料夾</a>
+        <a href="{{ link4 }}">寫食譜</a><br>
+        <b class="price">食譜查詢</b>
+        <br>
+        <form action="{{ url_for('recipe_search')}}" method="post">
+            <b class="name">食譜名稱搜尋</b> <input type="text" name="recipenameSearch" placeholder="請輸入關鍵字" class="text" >
+            <b class="name">食材名稱搜尋</b> <input type="text" name="ingnameSearch" placeholder="請輸入關鍵字" class="text">
+            <button type="submit" class="text">搜尋</button>    
+        </form> 
+    </div> 
+    
+    <table padding:5px rules="all" class="table" id="data">
+        <thead>
+            <tr class="headerrow">
+                <td>項次</td>
+                <td>食譜名稱</td>
+                <td>料理類型</td>
+                <td>分量(人份)</td>
+                <td>食材</td>
+                <td>料理時間&按讚人數</td>
+                <td>收藏</td>
+            </tr>
+        </thead>
+        <tbody id="dataBody">
+            {% for result in results %}
+                <tr class="datarowodd">
+                    <td>{{ result.dId }}</td>
+                    <td>{{ result.rName }}</td>
+                    <td>{{ result.type }}</td>
+                    <td>{{ result.pQuantity }}</td>
+                    <td>{{ result.ingredients }}</td>
+                    <td>{{ result.cTime }}</td>
+                    <td>
+                        <form action="{{ url_for('recipe_search') }}" method="post">
+                            <input type="hidden" name="dId" value="{{ result.dId }}">
+                            <input type="hidden" name="rName" value="{{ result.rName }}">
+                            <input type="hidden" name="type" value="{{ result.type }}">
+                            <input type="hidden" name="pQuantity" value="{{ result.pQuantity }}">
+                            <input type="hidden" name="ingredients" value="{{ result.ingredients }}">
+                            <input type="hidden" name="cTime" value="{{ result.cTime }}">
+                            <button type="submit" name="submit" value="collect" class="text">收藏</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</body>
+{% if collect_message %}
+<script>
+    alert("{{ collect_message }}");
+     $(document).ready(function(){
+        
+    
+        //縣市
+        $.ajax({
+            url: 'https://data.coa.gov.tw/Service/OpenData/FromM/FarmTransData.aspx?$top=100000&$skip=0&TcType=N04&UnitId=037',              
+            type: "get",
+            dataType: "json",
+            success: function (data) {
+                console.log(data);
+                $.each(data,function(key,value){
+                    console.log(key,value)
+                    $('#city').append('<option value="'+key+'">'+data[key].CityName+'</option>')
+                })
+            },
+            error: function (data) {
+                alert("fail");
+            }
+
+        });
+
+        $(document).ready(function() {
+        $('#Search').on('click', function(event) {
+            event.preventDefault();  // 阻止表單提交
+            var rkeyword = $('input[name="recipenameSearch"]').val();  
+            var ikeyword = $('input[name="ingnameSearch"]').val();  // 取得關鍵字值
+
+            // 使用 AJAX 向後端發送搜尋請求
+            $.ajax({
+                type: 'POST',
+                url: '/recipe/search',
+                data: {
+                    recipenameSearch: rkeyword,
+                    ingnameSearch: ikeyword
+                },
+                dataType: 'html',
+                success: function(response) {
+                    // 更新表格資料
+                    var newTable = $(response).find('#dataBody').html();
+                    $('#dataBody').html(newTable);
+                }
+            });
+        });
+    });
+});
+    function searchOnEnter(event) {
+            if (event.keyCode === 13) {
+                event.preventDefault();
+                document.getElementById('data').submit();
+            }
+        };
+</script>
+{% endif %}
+</html>
