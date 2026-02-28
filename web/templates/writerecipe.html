@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <title>食譜撰寫頁面</title>
+</head>
+<body style="background-color: rgba(236,230,216,1);">
+    <div class="wordcolor">
+        <h1><img src="/static/菜.png" style="vertical-align:middle;">老ㄟ¸甲菜喔</h1>
+        <b class="price">食譜撰寫</b>
+        <a href="{{ link1 }}" class="link">回食譜</a>
+        <br>
+        <form action="{{ url_for('recipe_write')}}" method="post">
+            <label for="rName" class="name">食譜名稱：</label>
+        <input type="text" id="rName" name="rName" required class="text"><br>
+
+        <label for="type" class="name">料理類型：</label>
+        <input type="text" id="type" name="type" required class="text"><br>
+
+        <label for="pQuantity" class="name">份量(人份)：</label>
+        <input type="text" id="pQuantity" name="pQuantity" required class="text"><br>
+
+        <label for="ingredients" class="name">食材：</label>
+        <input type="text" id="ingredients" name="ingredients" required class="text"><br>
+
+        <label for="cTime" class="name">料理時間：</label>
+        <input type="text" id="cTime" name="cTime" required class="text"><br>
+
+        <label for="steps" class="name">步驟：</label>
+        <input type="text" id="steps" name="steps" required class="text">
+
+        <input type="submit" value="撰寫" class="text">   
+        </form> 
+    </div> 
+    {% if write_message %}
+    <script>
+        alert("{{ write_message }}");
+    </script>
+    {% endif %}
+</body>
+</html>
